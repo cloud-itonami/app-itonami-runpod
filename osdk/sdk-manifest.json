@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-runpod-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiRunpod",
+  "ontologySha256": "7c07e6436618200b9a4e2e52417d2e4276fee771f26ef1d27e37f22c7edc7ca1",
+  "ontologyMetadataSha256": "f2e24d1c4d664e13b89e2337a5e3302f2adba433e34d44478438611f3f8c4ca4",
+  "sdkTreeSha256": "2bccad5187fad6450ee40450fbb3a78f2a26772f39b8e893b21998b2dee6252d",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "5b790218c36f572c5296691a29633cb24cc661a0edfa8363993eca22b9a287ee"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "086b6a7c5c4f3eaab8fc311f85c9413733b1790684cef27333ffa46b7d67cd50"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "821e6cb86e178e61da7183ad46b88e8b721fa46c38c9fc69587cb9b97541147f"
+    },
+    {
+      "path": "sdk/ontology/actions/deactivateEndpoint.ts",
+      "sha256": "2e97c60d28619f49adf962fc005ba29adf3f5e7e137a2fd60909deabb6548b77"
+    },
+    {
+      "path": "sdk/ontology/actions/deployGatewayWorkerRoute.ts",
+      "sha256": "f9771a81b7463b328b6edb2e821608fb7f8a49dc81c77199ae4df9822f7e1012"
+    },
+    {
+      "path": "sdk/ontology/actions/provisionInferenceEndpoint.ts",
+      "sha256": "056ec3e7ed92353a30c06dd3800702d1013329fbfba97ddcb0aeda6ab7e177ee"
+    },
+    {
+      "path": "sdk/ontology/actions/recordInferenceRequest.ts",
+      "sha256": "955757e1356364c61a69d5dd9e767136bf69968373de619e2e6113a7581eea0d"
+    },
+    {
+      "path": "sdk/ontology/actions/registerModelArtifact.ts",
+      "sha256": "b8d3b9d5bdca9b88660a0f4455b515dda983e87f88335d2a8772c44087bdae59"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "fd3cea41b15e454f21a8214e4bc63cc495725e245e882f93ef99093529304a47"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "a31433a0be5913f20eb2edbdfc6f76a4a958199617b7229f5d880b52d3b13eca"
+    },
+    {
+      "path": "sdk/ontology/objects/EndpointProvisioningRecord.ts",
+      "sha256": "666a55e160345df93625ca49db776febbbcdb9ab7f9ef04f0f387defb0614104"
+    },
+    {
+      "path": "sdk/ontology/objects/GatewayWorkerRoute.ts",
+      "sha256": "fb52817a366f77e9f5b3aaa5879b26b4f8c7ad6589c7de43488df5723012bde3"
+    },
+    {
+      "path": "sdk/ontology/objects/InferenceEndpoint.ts",
+      "sha256": "7d81856f82c8a76b45a951807a8b11eb2171a3785aefba02899ec7e33dee7063"
+    },
+    {
+      "path": "sdk/ontology/objects/InferenceRequestLog.ts",
+      "sha256": "5f20c6fb2525dc7601d74db50bd73cc94ffc1ab7a8e214a19568614758f77b38"
+    },
+    {
+      "path": "sdk/ontology/objects/OllamaModelArtifact.ts",
+      "sha256": "83420baa862b035d5b4d959958084888ce251c2c4a8b4b0ee17ede37c6a39309"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
