@@ -11,11 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployGatewayWorkerRoute {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    deployedAt: {
+      displayName: 'DeployedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    deployedVersionId: {
+      displayName: 'DeployedVersionId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,23 +59,23 @@ export namespace deployGatewayWorkerRoute {
       nullable: false;
       type: 'string';
     };
-    isCanonicalGateway: {
-      displayName: 'IsCanonicalGateway';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    passThroughEnabled: {
+      displayName: 'PassThroughEnabled';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    murakumoPassThrough: {
-      displayName: 'MurakumoPassThrough';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
-    };
-    murakumoRouteEnabled: {
-      displayName: 'MurakumoRouteEnabled';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     routePattern: {
       displayName: 'RoutePattern';
@@ -83,19 +101,19 @@ export namespace deployGatewayWorkerRoute {
       nullable: false;
       type: 'string';
     };
-    workerVersionId: {
-      displayName: 'WorkerVersionId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Deploys a new version of the Cloudflare Worker gateway route, updating version metadata and route patterns.
+   * Deploys a Cloudflare Worker route binding that proxies inference requests to the target endpoint.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly deployedVersionId: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,11 +123,11 @@ export namespace deployGatewayWorkerRoute {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCanonicalGateway?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly murakumoPassThrough?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly passThroughEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly murakumoRouteEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly routePattern: ActionParam.PrimitiveType<'string'>;
 
@@ -118,14 +136,12 @@ export namespace deployGatewayWorkerRoute {
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly workerVersion: ActionParam.PrimitiveType<'string'>;
-
-    readonly workerVersionId: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Deploys a new version of the Cloudflare Worker gateway route, updating version metadata and route patterns.
+     * Deploys a Cloudflare Worker route binding that proxies inference requests to the target endpoint.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployGatewayWorkerRoute.Params,
@@ -140,30 +156,32 @@ export namespace deployGatewayWorkerRoute {
 }
 
 /**
- * Deploys a new version of the Cloudflare Worker gateway route, updating version metadata and route patterns.
+ * Deploys a Cloudflare Worker route binding that proxies inference requests to the target endpoint.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
+ * @param {ActionParam.PrimitiveType<"string">} deployedVersionId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCanonicalGateway]
- * @param {ActionParam.PrimitiveType<"boolean">} [murakumoPassThrough]
- * @param {ActionParam.PrimitiveType<"boolean">} [murakumoRouteEnabled]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} [passThroughEnabled]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} routePattern
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} workerVersion
- * @param {ActionParam.PrimitiveType<"string">} workerVersionId
  */
 export interface deployGatewayWorkerRoute extends ActionDefinition<deployGatewayWorkerRoute.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployGatewayWorkerRoute';
-    description: 'Deploys a new version of the Cloudflare Worker gateway route, updating version metadata and route patterns.';
+    description: 'Deploys a Cloudflare Worker route binding that proxies inference requests to the target endpoint.';
     displayName: 'Deploy Gateway Worker Route';
     modifiedEntities: {
       GatewayWorkerRoute: {

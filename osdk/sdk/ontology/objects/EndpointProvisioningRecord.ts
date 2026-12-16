@@ -17,16 +17,16 @@ import type {
 
 export namespace EndpointProvisioningRecord {
   export type PropertyKeys =
-    | 'buildDurationSeconds'
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
-    | 'dockerfileDigest'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'gpuPriAssigned'
-    | 'provisioningState'
+    | 'ontologyVerificationState'
+    | 'provisioningStatus'
+    | 'repositoryAnchorId'
     | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
@@ -39,9 +39,9 @@ export namespace EndpointProvisioningRecord {
     /**
      *   property status: active
      *
-     *   display name: 'BuildDurationSeconds'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly buildDurationSeconds: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,12 +54,6 @@ export namespace EndpointProvisioningRecord {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DockerfileDigest'
-     */
-    readonly dockerfileDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,15 +81,21 @@ export namespace EndpointProvisioningRecord {
     /**
      *   property status: active
      *
-     *   display name: 'GpuPriAssigned'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly gpuPriAssigned: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProvisioningState'
+     *   display name: 'ProvisioningStatus'
      */
-    readonly provisioningState: $PropType['string'] | undefined;
+    readonly provisioningStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +144,7 @@ export interface EndpointProvisioningRecord extends $ObjectTypeDefinition {
     strictProps: EndpointProvisioningRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EndpointProvisioningRecord';
-    description: 'A record tracking the lifecycle of endpoint provisioning from template to active state.';
+    description: 'An audit record of endpoint provisioning lifecycle events including validation digest binding.';
     displayName: 'Endpoint Provisioning Record';
     icon: {
       type: 'blueprint';
@@ -153,10 +153,10 @@ export interface EndpointProvisioningRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       provisionedEndpoints: $ObjectMetadata.Link<InferenceEndpoint, true>;
@@ -168,9 +168,9 @@ export interface EndpointProvisioningRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildDurationSeconds'
+       *   display name: 'CanonicalTargetId'
        */
-      buildDurationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,12 +183,6 @@ export interface EndpointProvisioningRecord extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DockerfileDigest'
-       */
-      dockerfileDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,15 +210,21 @@ export interface EndpointProvisioningRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GpuPriAssigned'
+       *   display name: 'OntologyVerificationState'
        */
-      gpuPriAssigned: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProvisioningState'
+       *   display name: 'ProvisioningStatus'
        */
-      provisioningState: $PropertyDef<'string', 'nullable', 'single'>;
+      provisioningStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,100 +34,147 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-runpod under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objInferenceEndpoint = defineObject({
-  apiName: "InferenceEndpoint",
-  displayName: "RunPod Inference Endpoint",
-  pluralDisplayName: "RunPod Inference Endpoints",
-  description: "A RunPod serverless GPU endpoint that serves LLM inference requests via the Ollama engine.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    endpointId: str(),
-    templateId: str(),
-    workersMin: int(),
-    workersMax: int(),
-    idleTimeoutSeconds: int(),
-    scalerType: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objOllamaModelArtifact = defineObject({
   apiName: "OllamaModelArtifact",
   displayName: "Ollama Model Artifact",
   pluralDisplayName: "Ollama Model Artifacts",
-  description: "A quantized LLM model artifact hosted on the inference endpoint via Ollama.",
+  description: "A registered Ollama model artifact with quantization metadata, VRAM footprint, and container image digest binding.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    modelTag: str(),
+    modelAlias: str(),
     quantizationFormat: str(),
     totalParamsBillion: dbl(),
     activeParamsBillion: dbl(),
     vramGb: dbl(),
     imageDigest: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objInferenceEndpoint = defineObject({
+  apiName: "InferenceEndpoint",
+  displayName: "Inference Endpoint",
+  pluralDisplayName: "Inference Endpoints",
+  description: "A RunPod serverless GPU inference endpoint with scaler configuration and worker pool bounds.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    runpodEndpointId: str(),
+    templateId: str(),
+    scalerType: str(),
+    workersMin: int(),
+    workersMax: int(),
+    idleTimeoutSeconds: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,9 +182,9 @@ export const objOllamaModelArtifact = defineObject({
 
 export const objGatewayWorkerRoute = defineObject({
   apiName: "GatewayWorkerRoute",
-  displayName: "Cloudflare Worker Gateway Route",
-  pluralDisplayName: "Cloudflare Worker Gateway Routes",
-  description: "A Cloudflare Worker route definition that proxies requests to the inference endpoint.",
+  displayName: "Gateway Worker Route",
+  pluralDisplayName: "Gateway Worker Routes",
+  description: "A Cloudflare Worker route binding that proxies inference requests to the RunPod endpoint.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -142,14 +192,16 @@ export const objGatewayWorkerRoute = defineObject({
     entityId: str(),
     routePattern: str(),
     workerVersion: str(),
-    workerVersionId: str(),
-    isCanonicalGateway: bool(),
-    murakumoRouteEnabled: bool(),
-    murakumoPassThrough: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    deployedVersionId: str(),
+    passThroughEnabled: bool(),
+    deployedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,7 +211,7 @@ export const objInferenceRequestLog = defineObject({
   apiName: "InferenceRequestLog",
   displayName: "Inference Request Log",
   pluralDisplayName: "Inference Request Logs",
-  description: "A log entry capturing a single LLM inference request routed through the gateway.",
+  description: "An individual inference request record captured by the gateway for observability and audit.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -167,14 +219,17 @@ export const objInferenceRequestLog = defineObject({
     entityId: str(),
     requestId: str(),
     modelAliasUsed: str(),
-    inputTokenCount: int(),
-    outputTokenCount: int(),
-    latencyMs: int(),
-    workerColdStart: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    latencyMs: dbl(),
+    tokenCount: int(),
+    success: bool(),
+    recordedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -184,44 +239,44 @@ export const objEndpointProvisioningRecord = defineObject({
   apiName: "EndpointProvisioningRecord",
   displayName: "Endpoint Provisioning Record",
   pluralDisplayName: "Endpoint Provisioning Records",
-  description: "A record tracking the lifecycle of endpoint provisioning from template to active state.",
+  description: "An audit record of endpoint provisioning lifecycle events including validation digest binding.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    provisioningState: str(),
-    buildDurationSeconds: int(),
-    gpuPriAssigned: bool(),
-    dockerfileDigest: str(),
+    provisioningStatus: str(),
     startedAt: ts(),
     completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkHostsModelArtifact = defineLink({
-  apiName: "hostsModelArtifact",
+export const linkServesModelArtifact = defineLink({
+  apiName: "servesModelArtifact",
   one: {
     object: objInferenceEndpoint,
     metadata: {
-      apiName: "hostedModels",
-      displayName: "hostedModels",
-      pluralDisplayName: "hostedModels",
+      apiName: "servedEndpoints",
+      displayName: "servedEndpoints",
+      pluralDisplayName: "servedEndpoints",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objOllamaModelArtifact,
     metadata: {
-      apiName: "hostingEndpoint",
-      displayName: "hostingEndpoint",
-      pluralDisplayName: "hostingEndpoint",
+      apiName: "servingEndpoint",
+      displayName: "servingEndpoint",
+      pluralDisplayName: "servingEndpoint",
       visibility: "NORMAL",
     },
   },
@@ -233,9 +288,9 @@ export const linkRoutesToEndpoint = defineLink({
   one: {
     object: objGatewayWorkerRoute,
     metadata: {
-      apiName: "targetEndpoints",
-      displayName: "targetEndpoints",
-      pluralDisplayName: "targetEndpoints",
+      apiName: "routedEndpoints",
+      displayName: "routedEndpoints",
+      pluralDisplayName: "routedEndpoints",
       visibility: "NORMAL",
     },
   },
@@ -251,8 +306,8 @@ export const linkRoutesToEndpoint = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkLogsInferenceRequest = defineLink({
-  apiName: "logsInferenceRequest",
+export const linkLogsRequest = defineLink({
+  apiName: "logsRequest",
   one: {
     object: objInferenceEndpoint,
     metadata: {
@@ -297,40 +352,86 @@ export const linkProvisionsEndpoint = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkServesModelViaRoute = defineLink({
-  apiName: "servesModelViaRoute",
+export const linkReferencesModel = defineLink({
+  apiName: "referencesModel",
   one: {
-    object: objGatewayWorkerRoute,
+    object: objInferenceRequestLog,
     metadata: {
-      apiName: "servedModels",
-      displayName: "servedModels",
-      pluralDisplayName: "servedModels",
+      apiName: "referencingLogs",
+      displayName: "referencingLogs",
+      pluralDisplayName: "referencingLogs",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objOllamaModelArtifact,
     metadata: {
-      apiName: "servingRoute",
-      displayName: "servingRoute",
-      pluralDisplayName: "servingRoute",
+      apiName: "referencedModel",
+      displayName: "referencedModel",
+      pluralDisplayName: "referencedModel",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionProvisionInferenceEndpoint = defineCreateObjectAction({
-  objectType: objInferenceEndpoint,
-  apiName: "provision-inference-endpoint",
-  displayName: "Provision Inference Endpoint",
-  description: "Creates and provisions a new RunPod serverless inference endpoint from a template, assigning GPU resources and configuring auto-scaling.",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "runpodInferenceGatewayToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "runpodInferenceGatewayGovernedRecords",
+      displayName: "runpodInferenceGatewayGovernedRecords",
+      pluralDisplayName: "runpodInferenceGatewayGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objOllamaModelArtifact,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "runpodInferenceGatewayToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "runpodInferenceGatewayDomainItems",
+      displayName: "runpodInferenceGatewayDomainItems",
+      pluralDisplayName: "runpodInferenceGatewayDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objOllamaModelArtifact,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterModelArtifact = defineCreateObjectAction({
+  objectType: objOllamaModelArtifact,
+  apiName: "register-model-artifact",
+  displayName: "Register Model Artifact",
+  description: "Registers a new Ollama model artifact with quantization metadata, VRAM footprint, and container image digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    endpointId: reqStr(),
-    templateId: reqStr(),
-    workersMin: reqInt(),
+    modelAlias: reqStr(),
+    quantizationFormat: reqStr(),
+    totalParamsBillion: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -339,17 +440,17 @@ export const actionProvisionInferenceEndpoint = defineCreateObjectAction({
   },
 });
 
-export const actionRegisterModelArtifact = defineCreateObjectAction({
-  objectType: objOllamaModelArtifact,
-  apiName: "register-model-artifact",
-  displayName: "Register Model Artifact",
-  description: "Registers a quantized Ollama model artifact with metadata including parameter counts, VRAM usage, and public aliases.",
+export const actionProvisionInferenceEndpoint = defineCreateObjectAction({
+  objectType: objInferenceEndpoint,
+  apiName: "provision-inference-endpoint",
+  displayName: "Provision Inference Endpoint",
+  description: "Provisions a new RunPod serverless GPU endpoint with scaler configuration and worker pool bounds.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    modelTag: reqStr(),
-    quantizationFormat: reqStr(),
-    totalParamsBillion: reqDbl(),
+    runpodEndpointId: reqStr(),
+    templateId: reqStr(),
+    scalerType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -362,32 +463,13 @@ export const actionDeployGatewayWorkerRoute = defineCreateObjectAction({
   objectType: objGatewayWorkerRoute,
   apiName: "deploy-gateway-worker-route",
   displayName: "Deploy Gateway Worker Route",
-  description: "Deploys a new version of the Cloudflare Worker gateway route, updating version metadata and route patterns.",
+  description: "Deploys a Cloudflare Worker route binding that proxies inference requests to the target endpoint.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     routePattern: reqStr(),
     workerVersion: reqStr(),
-    workerVersionId: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDeactivateEndpoint = defineCreateObjectAction({
-  objectType: objInferenceEndpoint,
-  apiName: "deactivate-endpoint",
-  displayName: "Deactivate Inference Endpoint",
-  description: "Sets the inference endpoint to inactive state, draining existing workers and preventing new requests from being routed.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    endpointId: reqStr(),
-    templateId: reqStr(),
-    workersMin: reqInt(),
+    deployedVersionId: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +482,51 @@ export const actionRecordInferenceRequest = defineCreateObjectAction({
   objectType: objInferenceRequestLog,
   apiName: "record-inference-request",
   displayName: "Record Inference Request",
-  description: "Logs a completed inference request with token counts, latency, and cold-start status for observability.",
+  description: "Records an inference request log entry with latency, token count, and success status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     requestId: reqStr(),
     modelAliasUsed: reqStr(),
-    inputTokenCount: reqInt(),
+    latencyMs: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDeactivateEndpoint = defineCreateObjectAction({
+  objectType: objInferenceEndpoint,
+  apiName: "deactivate-endpoint",
+  displayName: "Deactivate Endpoint",
+  description: "Deactivates an inference endpoint by setting workers to zero and blocking new requests.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    runpodEndpointId: reqStr(),
+    templateId: reqStr(),
+    scalerType: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateProvisioningDigest = defineCreateObjectAction({
+  objectType: objEndpointProvisioningRecord,
+  apiName: "validate-provisioning-digest",
+  displayName: "Validate Provisioning Digest",
+  description: "Validates the SHA-256 provisioning digest to bind VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE mode.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    provisioningStatus: reqStr(),
+    startedAt: reqTs(),
+    completedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

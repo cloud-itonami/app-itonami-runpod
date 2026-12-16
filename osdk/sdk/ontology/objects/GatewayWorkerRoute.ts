@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { InferenceEndpoint } from './InferenceEndpoint.js';
-import type { OllamaModelArtifact } from './OllamaModelArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +17,51 @@ import type {
 
 export namespace GatewayWorkerRoute {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deployedAt'
+    | 'deployedVersionId'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCanonicalGateway'
-    | 'murakumoPassThrough'
-    | 'murakumoRouteEnabled'
+    | 'ontologyVerificationState'
+    | 'passThroughEnabled'
+    | 'repositoryAnchorId'
     | 'routePattern'
     | 'updatedAt'
     | 'validationDigest'
-    | 'workerVersion'
-    | 'workerVersionId';
+    | 'workerVersion';
 
   export interface Links {
-    readonly servedModels: OllamaModelArtifact.ObjectSet;
-    readonly targetEndpoints: InferenceEndpoint.ObjectSet;
+    readonly routedEndpoints: InferenceEndpoint.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeployedAt'
+     */
+    readonly deployedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeployedVersionId'
+     */
+    readonly deployedVersionId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,21 +89,21 @@ export namespace GatewayWorkerRoute {
     /**
      *   property status: active
      *
-     *   display name: 'IsCanonicalGateway'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isCanonicalGateway: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MurakumoPassThrough'
+     *   display name: 'PassThroughEnabled'
      */
-    readonly murakumoPassThrough: $PropType['boolean'] | undefined;
+    readonly passThroughEnabled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MurakumoRouteEnabled'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly murakumoRouteEnabled: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,12 +128,6 @@ export namespace GatewayWorkerRoute {
      *   display name: 'WorkerVersion'
      */
     readonly workerVersion: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkerVersionId'
-     */
-    readonly workerVersionId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,8 +158,8 @@ export interface GatewayWorkerRoute extends $ObjectTypeDefinition {
     strictProps: GatewayWorkerRoute.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GatewayWorkerRoute';
-    description: 'A Cloudflare Worker route definition that proxies requests to the inference endpoint.';
-    displayName: 'Cloudflare Worker Gateway Route';
+    description: 'A Cloudflare Worker route binding that proxies inference requests to the RunPod endpoint.';
+    displayName: 'Gateway Worker Route';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,14 +167,13 @@ export interface GatewayWorkerRoute extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      servedModels: $ObjectMetadata.Link<OllamaModelArtifact, true>;
-      targetEndpoints: $ObjectMetadata.Link<InferenceEndpoint, true>;
+      routedEndpoints: $ObjectMetadata.Link<InferenceEndpoint, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +182,27 @@ export interface GatewayWorkerRoute extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeployedAt'
+       */
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeployedVersionId'
+       */
+      deployedVersionId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,21 +230,21 @@ export interface GatewayWorkerRoute extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCanonicalGateway'
+       *   display name: 'OntologyVerificationState'
        */
-      isCanonicalGateway: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MurakumoPassThrough'
+       *   display name: 'PassThroughEnabled'
        */
-      murakumoPassThrough: $PropertyDef<'boolean', 'nullable', 'single'>;
+      passThroughEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MurakumoRouteEnabled'
+       *   display name: 'RepositoryAnchorId'
        */
-      murakumoRouteEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,12 +269,6 @@ export interface GatewayWorkerRoute extends $ObjectTypeDefinition {
        *   display name: 'WorkerVersion'
        */
       workerVersion: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkerVersionId'
-       */
-      workerVersionId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.GatewayWorkerRoute';
     status: 'ACTIVE';
