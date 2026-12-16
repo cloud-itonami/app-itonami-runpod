@@ -2,8 +2,8 @@
   "actionTypes": {
     "deactivate-endpoint": {
       "apiName": "deactivate-endpoint",
-      "description": "Sets the inference endpoint to inactive state, draining existing workers and preventing new requests from being routed.",
-      "displayName": "Deactivate Inference Endpoint",
+      "description": "Deactivates an inference endpoint by setting workers to zero and blocking new requests.",
+      "displayName": "Deactivate Endpoint",
       "operations": [
         {
           "objectTypeApiName": "InferenceEndpoint",
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -26,15 +35,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "endpointId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EndpointId",
           "required": true,
           "typeClasses": []
         },
@@ -118,13 +118,40 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "runpodEndpointId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RunpodEndpointId",
+          "required": true,
+          "typeClasses": []
+        },
         "scalerType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ScalerType",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "templateId": {
@@ -169,7 +196,7 @@
           },
           "description": "",
           "displayName": "WorkersMin",
-          "required": true,
+          "required": false,
           "typeClasses": []
         }
       },
@@ -178,7 +205,7 @@
     },
     "deploy-gateway-worker-route": {
       "apiName": "deploy-gateway-worker-route",
-      "description": "Deploys a new version of the Cloudflare Worker gateway route, updating version metadata and route patterns.",
+      "description": "Deploys a Cloudflare Worker route binding that proxies inference requests to the target endpoint.",
       "displayName": "Deploy Gateway Worker Route",
       "operations": [
         {
@@ -187,12 +214,39 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "deployedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DeployedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "deployedVersionId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DeployedVersionId",
           "required": true,
           "typeClasses": []
         },
@@ -276,30 +330,30 @@
             }
           }
         },
-        "isCanonicalGateway": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsCanonicalGateway",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "murakumoPassThrough": {
+        "passThroughEnabled": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "MurakumoPassThrough",
+          "displayName": "PassThroughEnabled",
           "required": false,
           "typeClasses": []
         },
-        "murakumoRouteEnabled": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "MurakumoRouteEnabled",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -338,15 +392,6 @@
           "displayName": "WorkerVersion",
           "required": true,
           "typeClasses": []
-        },
-        "workerVersionId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WorkerVersionId",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.deploy-gateway-worker-route",
@@ -354,7 +399,7 @@
     },
     "provision-inference-endpoint": {
       "apiName": "provision-inference-endpoint",
-      "description": "Creates and provisions a new RunPod serverless inference endpoint from a template, assigning GPU resources and configuring auto-scaling.",
+      "description": "Provisions a new RunPod serverless GPU endpoint with scaler configuration and worker pool bounds.",
       "displayName": "Provision Inference Endpoint",
       "operations": [
         {
@@ -363,6 +408,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -378,15 +432,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "endpointId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EndpointId",
           "required": true,
           "typeClasses": []
         },
@@ -470,13 +515,40 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "runpodEndpointId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RunpodEndpointId",
+          "required": true,
+          "typeClasses": []
+        },
         "scalerType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ScalerType",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "templateId": {
@@ -521,7 +593,7 @@
           },
           "description": "",
           "displayName": "WorkersMin",
-          "required": true,
+          "required": false,
           "typeClasses": []
         }
       },
@@ -530,7 +602,7 @@
     },
     "record-inference-request": {
       "apiName": "record-inference-request",
-      "description": "Logs a completed inference request with token counts, latency, and cold-start status for observability.",
+      "description": "Records an inference request log entry with latency, token count, and success status.",
       "displayName": "Record Inference Request",
       "operations": [
         {
@@ -539,6 +611,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -628,22 +709,13 @@
             }
           }
         },
-        "inputTokenCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "InputTokenCount",
-          "required": true,
-          "typeClasses": []
-        },
         "latencyMs": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "LatencyMs",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "modelAliasUsed": {
@@ -655,12 +727,30 @@
           "required": true,
           "typeClasses": []
         },
-        "outputTokenCount": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "OutputTokenCount",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "recordedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RecordedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -671,6 +761,24 @@
           "description": "",
           "displayName": "RequestId",
           "required": true,
+          "typeClasses": []
+        },
+        "success": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Success",
+          "required": false,
+          "typeClasses": []
+        },
+        "tokenCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TokenCount",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -690,15 +798,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "workerColdStart": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "WorkerColdStart",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.record-inference-request",
@@ -706,7 +805,7 @@
     },
     "register-model-artifact": {
       "apiName": "register-model-artifact",
-      "description": "Registers a quantized Ollama model artifact with metadata including parameter counts, VRAM usage, and public aliases.",
+      "description": "Registers a new Ollama model artifact with quantization metadata, VRAM footprint, and container image digest.",
       "displayName": "Register Model Artifact",
       "operations": [
         {
@@ -721,6 +820,15 @@
           },
           "description": "",
           "displayName": "ActiveParamsBillion",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -822,13 +930,22 @@
           "required": false,
           "typeClasses": []
         },
-        "modelTag": {
+        "modelAlias": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ModelTag",
+          "displayName": "ModelAlias",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "quantizationFormat": {
@@ -838,6 +955,15 @@
           "description": "",
           "displayName": "QuantizationFormat",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "totalParamsBillion": {
@@ -879,121 +1005,289 @@
       },
       "rid": "ri.action.register-model-artifact",
       "status": "ACTIVE"
+    },
+    "validate-provisioning-digest": {
+      "apiName": "validate-provisioning-digest",
+      "description": "Validates the SHA-256 provisioning digest to bind VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE mode.",
+      "displayName": "Validate Provisioning Digest",
+      "operations": [
+        {
+          "objectTypeApiName": "EndpointProvisioningRecord",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompletedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "provisioningStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProvisioningStatus",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "startedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "StartedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.validate-provisioning-digest",
+      "status": "ACTIVE"
     }
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-runpod under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "EndpointProvisioningRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1014,7 +1308,7 @@
         "aliases": [],
         "apiName": "EndpointProvisioningRecord",
         "datasources": [],
-        "description": "A record tracking the lifecycle of endpoint provisioning from template to active state.",
+        "description": "An audit record of endpoint provisioning lifecycle events including validation digest binding.",
         "displayName": "Endpoint Provisioning Record",
         "icon": {
           "color": "#2D72D2",
@@ -1024,12 +1318,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "buildDurationSeconds": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "BuildDurationSeconds",
-            "rid": "ri.EndpointProvisioningRecord.buildDurationSeconds",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EndpointProvisioningRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1054,18 +1348,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.EndpointProvisioningRecord.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "dockerfileDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DockerfileDigest",
-            "rid": "ri.EndpointProvisioningRecord.dockerfileDigest",
             "status": {
               "type": "active"
             },
@@ -1120,24 +1402,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gpuPriAssigned": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "GpuPriAssigned",
-            "rid": "ri.EndpointProvisioningRecord.gpuPriAssigned",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EndpointProvisioningRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "provisioningState": {
+          "provisioningStatus": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProvisioningState",
-            "rid": "ri.EndpointProvisioningRecord.provisioningState",
+            "displayName": "ProvisioningStatus",
+            "rid": "ri.EndpointProvisioningRecord.provisioningStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EndpointProvisioningRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1190,7 +1484,7 @@
     "GatewayWorkerRoute": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1199,19 +1493,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "targetEndpoints",
+          "apiName": "routedEndpoints",
           "cardinality": "MANY",
-          "displayName": "targetEndpoints",
+          "displayName": "routedEndpoints",
           "linkTypeRid": "ri.GatewayWorkerRoute.routes-to-endpoint.InferenceEndpoint",
           "objectTypeApiName": "InferenceEndpoint",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "servedModels",
-          "cardinality": "MANY",
-          "displayName": "servedModels",
-          "linkTypeRid": "ri.GatewayWorkerRoute.serves-model-via-route.OllamaModelArtifact",
-          "objectTypeApiName": "OllamaModelArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -1219,8 +1505,8 @@
         "aliases": [],
         "apiName": "GatewayWorkerRoute",
         "datasources": [],
-        "description": "A Cloudflare Worker route definition that proxies requests to the inference endpoint.",
-        "displayName": "Cloudflare Worker Gateway Route",
+        "description": "A Cloudflare Worker route binding that proxies inference requests to the RunPod endpoint.",
+        "displayName": "Gateway Worker Route",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1229,12 +1515,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GatewayWorkerRoute.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.GatewayWorkerRoute.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deployedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DeployedAt",
+            "rid": "ri.GatewayWorkerRoute.deployedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deployedVersionId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DeployedVersionId",
+            "rid": "ri.GatewayWorkerRoute.deployedVersionId",
             "status": {
               "type": "active"
             },
@@ -1289,36 +1611,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCanonicalGateway": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsCanonicalGateway",
-            "rid": "ri.GatewayWorkerRoute.isCanonicalGateway",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GatewayWorkerRoute.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "murakumoPassThrough": {
+          "passThroughEnabled": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "MurakumoPassThrough",
-            "rid": "ri.GatewayWorkerRoute.murakumoPassThrough",
+            "displayName": "PassThroughEnabled",
+            "rid": "ri.GatewayWorkerRoute.passThroughEnabled",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "murakumoRouteEnabled": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "MurakumoRouteEnabled",
-            "rid": "ri.GatewayWorkerRoute.murakumoRouteEnabled",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GatewayWorkerRoute.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1372,18 +1694,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "workerVersionId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "WorkerVersionId",
-            "rid": "ri.GatewayWorkerRoute.workerVersionId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.GatewayWorkerRoute",
@@ -1395,7 +1705,7 @@
     "InferenceEndpoint": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1404,10 +1714,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostedModels",
+          "apiName": "servedEndpoints",
           "cardinality": "MANY",
-          "displayName": "hostedModels",
-          "linkTypeRid": "ri.InferenceEndpoint.hosts-model-artifact.OllamaModelArtifact",
+          "displayName": "servedEndpoints",
+          "linkTypeRid": "ri.InferenceEndpoint.serves-model-artifact.OllamaModelArtifact",
           "objectTypeApiName": "OllamaModelArtifact",
           "status": "ACTIVE"
         },
@@ -1424,7 +1734,7 @@
           "apiName": "requestLogs",
           "cardinality": "MANY",
           "displayName": "requestLogs",
-          "linkTypeRid": "ri.InferenceEndpoint.logs-inference-request.InferenceRequestLog",
+          "linkTypeRid": "ri.InferenceEndpoint.logs-request.InferenceRequestLog",
           "objectTypeApiName": "InferenceRequestLog",
           "status": "ACTIVE"
         },
@@ -1442,8 +1752,8 @@
         "aliases": [],
         "apiName": "InferenceEndpoint",
         "datasources": [],
-        "description": "A RunPod serverless GPU endpoint that serves LLM inference requests via the Ollama engine.",
-        "displayName": "RunPod Inference Endpoint",
+        "description": "A RunPod serverless GPU inference endpoint with scaler configuration and worker pool bounds.",
+        "displayName": "Inference Endpoint",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1452,6 +1762,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.InferenceEndpoint.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1470,18 +1792,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.InferenceEndpoint.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "endpointId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EndpointId",
-            "rid": "ri.InferenceEndpoint.endpointId",
             "status": {
               "type": "active"
             },
@@ -1530,6 +1840,42 @@
             },
             "displayName": "IdleTimeoutSeconds",
             "rid": "ri.InferenceEndpoint.idleTimeoutSeconds",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.InferenceEndpoint.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.InferenceEndpoint.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "runpodEndpointId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RunpodEndpointId",
+            "rid": "ri.InferenceEndpoint.runpodEndpointId",
             "status": {
               "type": "active"
             },
@@ -1618,7 +1964,7 @@
     "InferenceRequestLog": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1631,8 +1977,16 @@
           "cardinality": "ONE",
           "displayName": "loggedEndpoint",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.InferenceEndpoint.logs-inference-request.InferenceRequestLog",
+          "linkTypeRid": "ri.InferenceEndpoint.logs-request.InferenceRequestLog",
           "objectTypeApiName": "InferenceEndpoint",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "referencingLogs",
+          "cardinality": "MANY",
+          "displayName": "referencingLogs",
+          "linkTypeRid": "ri.InferenceRequestLog.references-model.OllamaModelArtifact",
+          "objectTypeApiName": "OllamaModelArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -1640,7 +1994,7 @@
         "aliases": [],
         "apiName": "InferenceRequestLog",
         "datasources": [],
-        "description": "A log entry capturing a single LLM inference request routed through the gateway.",
+        "description": "An individual inference request record captured by the gateway for observability and audit.",
         "displayName": "Inference Request Log",
         "icon": {
           "color": "#2D72D2",
@@ -1650,6 +2004,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.InferenceRequestLog.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1710,21 +2076,9 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "inputTokenCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "InputTokenCount",
-            "rid": "ri.InferenceRequestLog.inputTokenCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "latencyMs": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "LatencyMs",
             "rid": "ri.InferenceRequestLog.latencyMs",
@@ -1746,12 +2100,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "outputTokenCount": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "OutputTokenCount",
-            "rid": "ri.InferenceRequestLog.outputTokenCount",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.InferenceRequestLog.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RecordedAt",
+            "rid": "ri.InferenceRequestLog.recordedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.InferenceRequestLog.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1764,6 +2142,30 @@
             },
             "displayName": "RequestId",
             "rid": "ri.InferenceRequestLog.requestId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "success": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Success",
+            "rid": "ri.InferenceRequestLog.success",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "tokenCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TokenCount",
+            "rid": "ri.InferenceRequestLog.tokenCount",
             "status": {
               "type": "active"
             },
@@ -1793,18 +2195,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "workerColdStart": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "WorkerColdStart",
-            "rid": "ri.InferenceRequestLog.workerColdStart",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.InferenceRequestLog",
@@ -1816,7 +2206,7 @@
     "OllamaModelArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1825,21 +2215,39 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostingEndpoint",
+          "apiName": "servingEndpoint",
           "cardinality": "ONE",
-          "displayName": "hostingEndpoint",
+          "displayName": "servingEndpoint",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.InferenceEndpoint.hosts-model-artifact.OllamaModelArtifact",
+          "linkTypeRid": "ri.InferenceEndpoint.serves-model-artifact.OllamaModelArtifact",
           "objectTypeApiName": "InferenceEndpoint",
           "status": "ACTIVE"
         },
         {
-          "apiName": "servingRoute",
+          "apiName": "referencedModel",
           "cardinality": "ONE",
-          "displayName": "servingRoute",
+          "displayName": "referencedModel",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.GatewayWorkerRoute.serves-model-via-route.OllamaModelArtifact",
-          "objectTypeApiName": "GatewayWorkerRoute",
+          "linkTypeRid": "ri.InferenceRequestLog.references-model.OllamaModelArtifact",
+          "objectTypeApiName": "InferenceRequestLog",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.runpod-inference-gateway-to-repository-anchor.OllamaModelArtifact",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.runpod-inference-gateway-to-canonical-parent.OllamaModelArtifact",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1847,7 +2255,7 @@
         "aliases": [],
         "apiName": "OllamaModelArtifact",
         "datasources": [],
-        "description": "A quantized LLM model artifact hosted on the inference endpoint via Ollama.",
+        "description": "A registered Ollama model artifact with quantization metadata, VRAM footprint, and container image digest binding.",
         "displayName": "Ollama Model Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1863,6 +2271,18 @@
             },
             "displayName": "ActiveParamsBillion",
             "rid": "ri.OllamaModelArtifact.activeParamsBillion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OllamaModelArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1941,12 +2361,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "modelTag": {
+          "modelAlias": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ModelTag",
-            "rid": "ri.OllamaModelArtifact.modelTag",
+            "displayName": "ModelAlias",
+            "rid": "ri.OllamaModelArtifact.modelAlias",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OllamaModelArtifact.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1959,6 +2391,18 @@
             },
             "displayName": "QuantizationFormat",
             "rid": "ri.OllamaModelArtifact.quantizationFormat",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OllamaModelArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2019,54 +2463,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "runpodInferenceGatewayGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "runpodInferenceGatewayGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.runpod-inference-gateway-to-repository-anchor.OllamaModelArtifact",
+          "objectTypeApiName": "OllamaModelArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "runpodInferenceGatewayDomainItems",
+          "cardinality": "MANY",
+          "displayName": "runpodInferenceGatewayDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.runpod-inference-gateway-to-canonical-parent.OllamaModelArtifact",
+          "objectTypeApiName": "OllamaModelArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiRunpod",
-    "description": "Ontology for managing RunPod serverless GPU inference endpoints, Ollama model artifacts, and Cloudflare Worker gateway routing for the Itonami LLM platform.",
-    "displayName": "RunPod Serverless Inference Gateway",
+    "description": "Governed ontology for RunPod serverless GPU inference gateway operations covering Ollama model artifacts, inference endpoints, gateway worker routes, and inference request telemetry.",
+    "displayName": "RunPod Inference Gateway Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-runpod-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

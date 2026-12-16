@@ -20,13 +20,16 @@ import type {
 
 export namespace InferenceEndpoint {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'endpointId'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'idleTimeoutSeconds'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'runpodEndpointId'
     | 'scalerType'
     | 'templateId'
     | 'updatedAt'
@@ -35,13 +38,19 @@ export namespace InferenceEndpoint {
     | 'workersMin';
 
   export interface Links {
-    readonly hostedModels: OllamaModelArtifact.ObjectSet;
     readonly provisioningRecord: $SingleLinkAccessor<EndpointProvisioningRecord>;
     readonly requestLogs: InferenceRequestLog.ObjectSet;
     readonly routingRoute: $SingleLinkAccessor<GatewayWorkerRoute>;
+    readonly servedEndpoints: OllamaModelArtifact.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,12 +63,6 @@ export namespace InferenceEndpoint {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EndpointId'
-     */
-    readonly endpointId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -84,6 +87,24 @@ export namespace InferenceEndpoint {
      *   display name: 'IdleTimeoutSeconds'
      */
     readonly idleTimeoutSeconds: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunpodEndpointId'
+     */
+    readonly runpodEndpointId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -150,8 +171,8 @@ export interface InferenceEndpoint extends $ObjectTypeDefinition {
     strictProps: InferenceEndpoint.StrictProps;
     requiredProps: 'entityId';
     apiName: 'InferenceEndpoint';
-    description: 'A RunPod serverless GPU endpoint that serves LLM inference requests via the Ollama engine.';
-    displayName: 'RunPod Inference Endpoint';
+    description: 'A RunPod serverless GPU inference endpoint with scaler configuration and worker pool bounds.';
+    displayName: 'Inference Endpoint';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -159,21 +180,27 @@ export interface InferenceEndpoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostedModels: $ObjectMetadata.Link<OllamaModelArtifact, true>;
       provisioningRecord: $ObjectMetadata.Link<EndpointProvisioningRecord, false>;
       requestLogs: $ObjectMetadata.Link<InferenceRequestLog, true>;
       routingRoute: $ObjectMetadata.Link<GatewayWorkerRoute, false>;
+      servedEndpoints: $ObjectMetadata.Link<OllamaModelArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,12 +213,6 @@ export interface InferenceEndpoint extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EndpointId'
-       */
-      endpointId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,6 +237,24 @@ export interface InferenceEndpoint extends $ObjectTypeDefinition {
        *   display name: 'IdleTimeoutSeconds'
        */
       idleTimeoutSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunpodEndpointId'
+       */
+      runpodEndpointId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,7 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { InferenceEndpoint } from './InferenceEndpoint.js';
-import type { GatewayWorkerRoute } from './GatewayWorkerRoute.js';
+import type { InferenceRequestLog } from './InferenceRequestLog.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,22 +21,27 @@ import type {
 export namespace OllamaModelArtifact {
   export type PropertyKeys =
     | 'activeParamsBillion'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'imageDigest'
-    | 'modelTag'
+    | 'modelAlias'
+    | 'ontologyVerificationState'
     | 'quantizationFormat'
+    | 'repositoryAnchorId'
     | 'totalParamsBillion'
     | 'updatedAt'
     | 'validationDigest'
     | 'vramGb';
 
   export interface Links {
-    readonly hostingEndpoint: $SingleLinkAccessor<InferenceEndpoint>;
-    readonly servingRoute: $SingleLinkAccessor<GatewayWorkerRoute>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly referencedModel: $SingleLinkAccessor<InferenceRequestLog>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly servingEndpoint: $SingleLinkAccessor<InferenceEndpoint>;
   }
 
   export interface Props {
@@ -44,6 +51,12 @@ export namespace OllamaModelArtifact {
      *   display name: 'ActiveParamsBillion'
      */
     readonly activeParamsBillion: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,15 +96,27 @@ export namespace OllamaModelArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'ModelTag'
+     *   display name: 'ModelAlias'
      */
-    readonly modelTag: $PropType['string'] | undefined;
+    readonly modelAlias: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'QuantizationFormat'
      */
     readonly quantizationFormat: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +171,7 @@ export interface OllamaModelArtifact extends $ObjectTypeDefinition {
     strictProps: OllamaModelArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OllamaModelArtifact';
-    description: 'A quantized LLM model artifact hosted on the inference endpoint via Ollama.';
+    description: 'A registered Ollama model artifact with quantization metadata, VRAM footprint, and container image digest binding.';
     displayName: 'Ollama Model Artifact';
     icon: {
       type: 'blueprint';
@@ -155,14 +180,16 @@ export interface OllamaModelArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostingEndpoint: $ObjectMetadata.Link<InferenceEndpoint, false>;
-      servingRoute: $ObjectMetadata.Link<GatewayWorkerRoute, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      referencedModel: $ObjectMetadata.Link<InferenceRequestLog, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      servingEndpoint: $ObjectMetadata.Link<InferenceEndpoint, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -174,6 +201,12 @@ export interface OllamaModelArtifact extends $ObjectTypeDefinition {
        *   display name: 'ActiveParamsBillion'
        */
       activeParamsBillion: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,15 +246,27 @@ export interface OllamaModelArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ModelTag'
+       *   display name: 'ModelAlias'
        */
-      modelTag: $PropertyDef<'string', 'nullable', 'single'>;
+      modelAlias: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'QuantizationFormat'
        */
       quantizationFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

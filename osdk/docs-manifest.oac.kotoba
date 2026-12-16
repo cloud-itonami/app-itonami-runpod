@@ -1,0 +1,24 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-runpod
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.runpodinferencegateway.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-runpod")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 2)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "260411-open-video-kg-runpod-design.md")
+    (:md/role :doc)
+    (:md/bytes 10469)
+    (:md/sha256 "6426545fc8fee04253a918d7be6b6650764bb879bf599a0387752927f82ad52a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 2937)
+    (:md/sha256 "739940a44a8fa53e40686618031248359829f732ced9849e2997229f8a31c464"))
+
+)

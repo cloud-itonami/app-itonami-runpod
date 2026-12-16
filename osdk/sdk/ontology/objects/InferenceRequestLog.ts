@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { InferenceEndpoint } from './InferenceEndpoint.js';
+import type { OllamaModelArtifact } from './OllamaModelArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +18,35 @@ import type {
 
 export namespace InferenceRequestLog {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'inputTokenCount'
     | 'latencyMs'
     | 'modelAliasUsed'
-    | 'outputTokenCount'
+    | 'ontologyVerificationState'
+    | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'requestId'
+    | 'success'
+    | 'tokenCount'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'workerColdStart';
+    | 'validationDigest';
 
   export interface Links {
     readonly loggedEndpoint: $SingleLinkAccessor<InferenceEndpoint>;
+    readonly referencingLogs: OllamaModelArtifact.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,15 +80,9 @@ export namespace InferenceRequestLog {
     /**
      *   property status: active
      *
-     *   display name: 'InputTokenCount'
-     */
-    readonly inputTokenCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LatencyMs'
      */
-    readonly latencyMs: $PropType['integer'] | undefined;
+    readonly latencyMs: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -87,15 +92,39 @@ export namespace InferenceRequestLog {
     /**
      *   property status: active
      *
-     *   display name: 'OutputTokenCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly outputTokenCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordedAt'
+     */
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RequestId'
      */
     readonly requestId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Success'
+     */
+    readonly success: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TokenCount'
+     */
+    readonly tokenCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -108,12 +137,6 @@ export namespace InferenceRequestLog {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkerColdStart'
-     */
-    readonly workerColdStart: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,7 +167,7 @@ export interface InferenceRequestLog extends $ObjectTypeDefinition {
     strictProps: InferenceRequestLog.StrictProps;
     requiredProps: 'entityId';
     apiName: 'InferenceRequestLog';
-    description: 'A log entry capturing a single LLM inference request routed through the gateway.';
+    description: 'An individual inference request record captured by the gateway for observability and audit.';
     displayName: 'Inference Request Log';
     icon: {
       type: 'blueprint';
@@ -153,18 +176,25 @@ export interface InferenceRequestLog extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       loggedEndpoint: $ObjectMetadata.Link<InferenceEndpoint, false>;
+      referencingLogs: $ObjectMetadata.Link<OllamaModelArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,15 +228,9 @@ export interface InferenceRequestLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InputTokenCount'
-       */
-      inputTokenCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LatencyMs'
        */
-      latencyMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      latencyMs: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,15 +240,39 @@ export interface InferenceRequestLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OutputTokenCount'
+       *   display name: 'OntologyVerificationState'
        */
-      outputTokenCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordedAt'
+       */
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RequestId'
        */
       requestId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Success'
+       */
+      success: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TokenCount'
+       */
+      tokenCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,12 +285,6 @@ export interface InferenceRequestLog extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkerColdStart'
-       */
-      workerColdStart: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.InferenceRequestLog';
     status: 'ACTIVE';

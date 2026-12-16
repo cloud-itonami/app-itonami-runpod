@@ -4,6 +4,7 @@ export {
   provisionInferenceEndpoint,
   recordInferenceRequest,
   registerModelArtifact,
+  validateProvisioningDigest,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -13,8 +14,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   EndpointProvisioningRecord,
   GatewayWorkerRoute,
+  RepositoryAnchor,
   InferenceEndpoint,
   InferenceRequestLog,
+  SekaiShushuDomain,
   OllamaModelArtifact,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deactivateEndpoint {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,12 +28,6 @@ export namespace deactivateEndpoint {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    endpointId: {
-      displayName: 'EndpointId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     entityId: {
       displayName: 'EntityId';
@@ -53,10 +53,28 @@ export namespace deactivateEndpoint {
       nullable: true;
       type: 'integer';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    runpodEndpointId: {
+      displayName: 'RunpodEndpointId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     scalerType: {
       displayName: 'ScalerType';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     templateId: {
@@ -86,20 +104,20 @@ export namespace deactivateEndpoint {
     workersMin: {
       displayName: 'WorkersMin';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
     };
   };
 
   /**
-   * Sets the inference endpoint to inactive state, draining existing workers and preventing new requests from being routed.
+   * Deactivates an inference endpoint by setting workers to zero and blocking new requests.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly endpointId: ActionParam.PrimitiveType<'string'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +127,13 @@ export namespace deactivateEndpoint {
 
     readonly idleTimeoutSeconds?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly scalerType?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly runpodEndpointId: ActionParam.PrimitiveType<'string'>;
+
+    readonly scalerType: ActionParam.PrimitiveType<'string'>;
 
     readonly templateId: ActionParam.PrimitiveType<'string'>;
 
@@ -119,13 +143,13 @@ export namespace deactivateEndpoint {
 
     readonly workersMax?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly workersMin: ActionParam.PrimitiveType<'integer'>;
+    readonly workersMin?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Sets the inference endpoint to inactive state, draining existing workers and preventing new requests from being routed.
+     * Deactivates an inference endpoint by setting workers to zero and blocking new requests.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deactivateEndpoint.Params,
@@ -140,31 +164,34 @@ export namespace deactivateEndpoint {
 }
 
 /**
- * Sets the inference endpoint to inactive state, draining existing workers and preventing new requests from being routed.
+ * Deactivates an inference endpoint by setting workers to zero and blocking new requests.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} endpointId
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"integer">} [idleTimeoutSeconds]
- * @param {ActionParam.PrimitiveType<"string">} [scalerType]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} runpodEndpointId
+ * @param {ActionParam.PrimitiveType<"string">} scalerType
  * @param {ActionParam.PrimitiveType<"string">} templateId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"integer">} [workersMax]
- * @param {ActionParam.PrimitiveType<"integer">} workersMin
+ * @param {ActionParam.PrimitiveType<"integer">} [workersMin]
  */
 export interface deactivateEndpoint extends ActionDefinition<deactivateEndpoint.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deactivateEndpoint';
-    description: 'Sets the inference endpoint to inactive state, draining existing workers and preventing new requests from being routed.';
-    displayName: 'Deactivate Inference Endpoint';
+    description: 'Deactivates an inference endpoint by setting workers to zero and blocking new requests.';
+    displayName: 'Deactivate Endpoint';
     modifiedEntities: {
       InferenceEndpoint: {
         created: true;

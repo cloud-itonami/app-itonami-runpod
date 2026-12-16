@@ -6,51 +6,58 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-runpod")
   (:iri-base "https://itonami.cloud/ns/runpod-inference-gateway#")
-
-  (class :runpod-inference-gateway/InferenceEndpoint
-    (:extends [:kotoba/Resource])
-    (:implements [:runpod-inference-gateway/DomainGovernedArtifact])
-    (:primary-key :runpod-inference-gateway/entityId)
-    (:required [:runpod-inference-gateway/entityId :runpod-inference-gateway/endpointId :runpod-inference-gateway/templateId :runpod-inference-gateway/workersMin :runpod-inference-gateway/workersMax :runpod-inference-gateway/idleTimeoutSeconds :runpod-inference-gateway/scalerType])
-    (:invariant "An endpoint must not transition to active state until all workers have passed health checks and the model artifact is fully loaded into VRAM")
-    (:meaning "governs the state transitions of a RunPod serverless endpoint from provisioning through active service to deactivation"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :runpod-inference-gateway/OllamaModelArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:runpod-inference-gateway/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :runpod-inference-gateway/entityId)
-    (:required [:runpod-inference-gateway/entityId :runpod-inference-gateway/modelTag :runpod-inference-gateway/quantizationFormat :runpod-inference-gateway/totalParamsBillion :runpod-inference-gateway/activeParamsBillion :runpod-inference-gateway/vramGb :runpod-inference-gateway/imageDigest])
-    (:invariant "The imageDigest of a model artifact must correspond to a verified container registry pull and the vramGb must not exceed the provisioned GPU")
-    (:meaning "ensures that registered Ollama model artifacts match their declared quantization format, parameter counts, and container image digests"))
+    (:required [:runpod-inference-gateway/entityId :runpod-inference-gateway/modelAlias :runpod-inference-gateway/quantizationFormat :runpod-inference-gateway/totalParamsBillion :runpod-inference-gateway/activeParamsBillion :runpod-inference-gateway/vramGb :runpod-inference-gateway/imageDigest])
+    (:invariant "imageDigest must be a valid SHA-256 hex string and quantizationFormat must be non-empty")
+    (:meaning "Ensures every Ollama model artifact carries a verified image digest and quantization metadata before being served by any endpoint."))
+
+  (class :runpod-inference-gateway/InferenceEndpoint
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :runpod-inference-gateway/entityId)
+    (:required [:runpod-inference-gateway/entityId :runpod-inference-gateway/runpodEndpointId :runpod-inference-gateway/templateId :runpod-inference-gateway/scalerType :runpod-inference-gateway/workersMin :runpod-inference-gateway/workersMax :runpod-inference-gateway/idleTimeoutSeconds])
+    (:invariant "workersMin <= workersMax and workersMin >= 0 and idleTimeoutSeconds > 0")
+    (:meaning "Guards the worker pool bounds and scaler configuration for inference endpoints against misconfiguration."))
 
   (class :runpod-inference-gateway/GatewayWorkerRoute
     (:extends [:kotoba/Resource])
-    (:implements [:runpod-inference-gateway/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :runpod-inference-gateway/entityId)
-    (:required [:runpod-inference-gateway/entityId :runpod-inference-gateway/routePattern :runpod-inference-gateway/workerVersion :runpod-inference-gateway/workerVersionId :runpod-inference-gateway/isCanonicalGateway :runpod-inference-gateway/murakumoRouteEnabled :runpod-inference-gateway/murakumoPassThrough])
-    (:invariant "A gateway route must not reference an inactive endpoint, and at least one active route must exist for each active inference endpoint serving")
-    (:meaning "maintains consistency between Cloudflare Worker route patterns and the inference endpoints they target"))
+    (:required [:runpod-inference-gateway/entityId :runpod-inference-gateway/routePattern :runpod-inference-gateway/workerVersion :runpod-inference-gateway/deployedVersionId :runpod-inference-gateway/passThroughEnabled :runpod-inference-gateway/deployedAt])
+    (:invariant "passThroughEnabled must be false when routePattern matches canonical LLM gateway routes")
+    (:meaning "Enforces that gateway worker routes reference valid deployed versions and do not enable pass-through for governed LLM routes."))
 
   (class :runpod-inference-gateway/InferenceRequestLog
     (:extends [:kotoba/Resource])
-    (:implements [:runpod-inference-gateway/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :runpod-inference-gateway/entityId)
-    (:required [:runpod-inference-gateway/entityId :runpod-inference-gateway/requestId :runpod-inference-gateway/modelAliasUsed :runpod-inference-gateway/inputTokenCount :runpod-inference-gateway/outputTokenCount :runpod-inference-gateway/latencyMs :runpod-inference-gateway/workerColdStart])
-    (:invariant "Every inference request log must record a valid model alias, non-negative token counts, and a processedAt timestamp that falls within the ac")
-    (:meaning "captures and constrains the telemetry data recorded for inference requests flowing through the gateway"))
+    (:required [:runpod-inference-gateway/entityId :runpod-inference-gateway/requestId :runpod-inference-gateway/modelAliasUsed :runpod-inference-gateway/latencyMs :runpod-inference-gateway/tokenCount :runpod-inference-gateway/success :runpod-inference-gateway/recordedAt])
+    (:invariant "latencyMs >= 0 and tokenCount >= 0 and recordedAt is not null")
+    (:meaning "Ensures inference request logs capture sufficient telemetry for observability and audit compliance."))
 
   (class :runpod-inference-gateway/EndpointProvisioningRecord
     (:extends [:kotoba/Resource])
-    (:implements [:runpod-inference-gateway/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :runpod-inference-gateway/entityId)
-    (:required [:runpod-inference-gateway/entityId :runpod-inference-gateway/provisioningState :runpod-inference-gateway/buildDurationSeconds :runpod-inference-gateway/gpuPriAssigned :runpod-inference-gateway/dockerfileDigest :runpod-inference-gateway/startedAt :runpod-inference-gateway/completedAt])
-    (:invariant "A provisioning record must have a completedAt timestamp only when provisioningState is active or failed; pending and building states must ha")
-    (:meaning "preserves the complete audit history of endpoint provisioning events including build durations and GPU priority assignments"))
+    (:required [:runpod-inference-gateway/entityId :runpod-inference-gateway/provisioningStatus :runpod-inference-gateway/startedAt :runpod-inference-gateway/completedAt])
+    (:invariant "validationDigest must match the SHA-256 of the endpoint configuration at provisioning time")
+    (:meaning "Binds the SHA-256 validation digest to the execution mode transition from VALIDATE_ONLY to VALIDATE_AND_EXECUTE."))
 
-  (relation :runpod-inference-gateway/hostsModelArtifact
+  (relation :runpod-inference-gateway/servesModelArtifact
     (:from :runpod-inference-gateway/InferenceEndpoint)
     (:to :runpod-inference-gateway/OllamaModelArtifact)
     (:foreign-key :runpod-inference-gateway/entityId))
@@ -60,7 +67,7 @@
     (:to :runpod-inference-gateway/InferenceEndpoint)
     (:foreign-key :runpod-inference-gateway/entityId))
 
-  (relation :runpod-inference-gateway/logsInferenceRequest
+  (relation :runpod-inference-gateway/logsRequest
     (:from :runpod-inference-gateway/InferenceEndpoint)
     (:to :runpod-inference-gateway/InferenceRequestLog)
     (:foreign-key :runpod-inference-gateway/entityId))
@@ -70,39 +77,57 @@
     (:to :runpod-inference-gateway/InferenceEndpoint)
     (:foreign-key :runpod-inference-gateway/entityId))
 
-  (relation :runpod-inference-gateway/servesModelViaRoute
-    (:from :runpod-inference-gateway/GatewayWorkerRoute)
+  (relation :runpod-inference-gateway/referencesModel
+    (:from :runpod-inference-gateway/InferenceRequestLog)
     (:to :runpod-inference-gateway/OllamaModelArtifact)
     (:foreign-key :runpod-inference-gateway/entityId))
 
-  (action :runpod-inference-gateway/provision-inference-endpoint
-    (:target :runpod-inference-gateway/InferenceEndpoint)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Creates and provisions a new RunPod serverless inference endpoint from a template, assigning GPU resources and configuring auto-scaling."))
+  (cross-relation :runpod-inference-gateway/runpodInferenceGatewayToRepositoryAnchor
+    (:from :runpod-inference-gateway/OllamaModelArtifact)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :runpod-inference-gateway/repositoryAnchorId))
+
+  (cross-relation :runpod-inference-gateway/runpodInferenceGatewayToCanonicalParent
+    (:from :runpod-inference-gateway/OllamaModelArtifact)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :runpod-inference-gateway/canonicalTargetId))
 
   (action :runpod-inference-gateway/register-model-artifact
     (:target :runpod-inference-gateway/OllamaModelArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a quantized Ollama model artifact with metadata including parameter counts, VRAM usage, and public aliases."))
+    (:meaning "Registers a new Ollama model artifact with quantization metadata, VRAM footprint, and container image digest."))
+
+  (action :runpod-inference-gateway/provision-inference-endpoint
+    (:target :runpod-inference-gateway/InferenceEndpoint)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Provisions a new RunPod serverless GPU endpoint with scaler configuration and worker pool bounds."))
 
   (action :runpod-inference-gateway/deploy-gateway-worker-route
     (:target :runpod-inference-gateway/GatewayWorkerRoute)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Deploys a new version of the Cloudflare Worker gateway route, updating version metadata and route patterns."))
-
-  (action :runpod-inference-gateway/deactivate-endpoint
-    (:target :runpod-inference-gateway/InferenceEndpoint)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Sets the inference endpoint to inactive state, draining existing workers and preventing new requests from being routed."))
+    (:meaning "Deploys a Cloudflare Worker route binding that proxies inference requests to the target endpoint."))
 
   (action :runpod-inference-gateway/record-inference-request
     (:target :runpod-inference-gateway/InferenceRequestLog)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Logs a completed inference request with token counts, latency, and cold-start status for observability."))
+    (:meaning "Records an inference request log entry with latency, token count, and success status."))
+
+  (action :runpod-inference-gateway/deactivate-endpoint
+    (:target :runpod-inference-gateway/InferenceEndpoint)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deactivates an inference endpoint by setting workers to zero and blocking new requests."))
+
+  (action :runpod-inference-gateway/validate-provisioning-digest
+    (:target :runpod-inference-gateway/EndpointProvisioningRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Validates the SHA-256 provisioning digest to bind VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE mode."))
 
 )

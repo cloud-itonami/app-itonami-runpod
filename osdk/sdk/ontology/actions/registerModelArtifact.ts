@@ -17,6 +17,12 @@ export namespace registerModelArtifact {
       nullable: true;
       type: 'double';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,16 +59,28 @@ export namespace registerModelArtifact {
       nullable: true;
       type: 'string';
     };
-    modelTag: {
-      displayName: 'ModelTag';
+    modelAlias: {
+      displayName: 'ModelAlias';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     quantizationFormat: {
       displayName: 'QuantizationFormat';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     totalParamsBillion: {
@@ -92,10 +110,12 @@ export namespace registerModelArtifact {
   };
 
   /**
-   * Registers a quantized Ollama model artifact with metadata including parameter counts, VRAM usage, and public aliases.
+   * Registers a new Ollama model artifact with quantization metadata, VRAM footprint, and container image digest.
    */
   export interface Params {
     readonly activeParamsBillion?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -109,9 +129,13 @@ export namespace registerModelArtifact {
 
     readonly imageDigest?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly modelTag: ActionParam.PrimitiveType<'string'>;
+    readonly modelAlias: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly quantizationFormat: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly totalParamsBillion: ActionParam.PrimitiveType<'double'>;
 
@@ -125,7 +149,7 @@ export namespace registerModelArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a quantized Ollama model artifact with metadata including parameter counts, VRAM usage, and public aliases.
+     * Registers a new Ollama model artifact with quantization metadata, VRAM footprint, and container image digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerModelArtifact.Params,
@@ -140,21 +164,24 @@ export namespace registerModelArtifact {
 }
 
 /**
- * Registers a quantized Ollama model artifact with metadata including parameter counts, VRAM usage, and public aliases.
+ * Registers a new Ollama model artifact with quantization metadata, VRAM footprint, and container image digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"double">} [activeParamsBillion]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} [imageDigest]
- * @param {ActionParam.PrimitiveType<"string">} modelTag
+ * @param {ActionParam.PrimitiveType<"string">} modelAlias
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} quantizationFormat
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} totalParamsBillion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,7 +190,7 @@ export namespace registerModelArtifact {
 export interface registerModelArtifact extends ActionDefinition<registerModelArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerModelArtifact';
-    description: 'Registers a quantized Ollama model artifact with metadata including parameter counts, VRAM usage, and public aliases.';
+    description: 'Registers a new Ollama model artifact with quantization metadata, VRAM footprint, and container image digest.';
     displayName: 'Register Model Artifact';
     modifiedEntities: {
       OllamaModelArtifact: {
